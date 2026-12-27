@@ -311,7 +311,8 @@ html,body{overflow-x:clip}
 .w{display:inline-block;overflow:clip;overflow-clip-margin:.02em;padding-bottom:.14em;margin-bottom:-.14em;vertical-align:top}
 .w>span{display:inline-block}
 #start .scene{position:relative;overflow:hidden;height:284px;background:var(--beige)}
-#start .scene .film{top:-62px}
+/* the coat's tag stays at the same height on every phone, clear of the total */
+#start .scene .film{top:calc(156px - 56vw)}
 #start .ribbon{position:absolute;z-index:4;left:16px;top:16px;display:grid;gap:1px;padding:10px 16px 11px;background:var(--deep);color:var(--white);border-radius:var(--radius-md);opacity:0;transform:translateY(-10px);transition:opacity .4s var(--ease-out),transform .6s var(--ease-out)}
 #start .ribbon.on{opacity:1;transform:none}
 #start .ribbon small{font-size:12px;color:var(--on-deep)}
@@ -373,8 +374,8 @@ html,body{overflow-x:clip}
   #start .place-in .tiles.six{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:959px){#start .scene .late{display:none}
-  #start .ribbon{top:auto;bottom:42px;padding:8px 14px 9px}#start .ribbon b{font-size:22px}#start .shot{bottom:26px}#start .shot i{display:none}}
-@media (max-width:379px){#start .scene .film{top:-34px}}
+  #start .ribbon{top:auto;bottom:34px;padding:8px 14px 9px}#start .ribbon b{font-size:22px}#start .shot{bottom:26px}#start .shot i{display:none}}
+@media (max-width:379px){#start .alt{gap:8px}#start .alt .go{padding:0 4px;font-size:14px;white-space:nowrap}}
 @media (min-width:960px) and (max-width:1199px){#start .ribbon{left:14px;top:14px;padding:8px 13px 9px}#start .ribbon b{font-size:22px}#start .ribbon small{font-size:11px}}
 @media (min-width:600px) and (max-width:959px){#start .scene{height:520px}#start .scene .film{top:-110px}#start .comp{width:min(100%,640px);margin-inline:auto}}
 
