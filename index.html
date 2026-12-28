@@ -113,11 +113,11 @@
   --fs-price:18px;   /* the price in a store row */
   --fs-xl:22px;      /* new price in an alert */
   --fs-2xl:28px;     /* item name, small headings (h2) */
-  --fs-3xl:30px;     /* the total; Drop Ping preview heading; the "Upload a look" word in the drop zone */
+  --fs-3xl:30px;     /* the total; P!ng preview heading; the "Upload a look" word in the drop zone */
   /* page headings grow with the screen (Italiana, line-height 1 to 1.05) */
   --fs-h1-start:clamp(38px,5vw,68px);
   --fs-h1-hunt:clamp(44px,8vw,96px);
-  --fs-h1:clamp(34px,5vw,56px);       /* Preferences; Drop Ping uses clamp(36px,5vw,60px); empty result clamp(34px,5vw,52px) */
+  --fs-h1:clamp(34px,5vw,56px);       /* Preferences; P!ng uses clamp(36px,5vw,60px); empty result clamp(34px,5vw,52px) */
   --lh-tight:1.05;
   --lh-body:1.55;
   --track-label:.22em;  /* uppercase labels */
@@ -248,7 +248,7 @@ body[data-no]::before{content:"HuntMe · The Winter Edit";position:fixed;left:14
 @media (min-width:960px){[data-page=hunting].mag-c .mag-top{justify-content:flex-start}[data-page=hunting].mag-c .mag-top::before{display:none}[data-page=hunting].mag-c main h1::after{margin-inline:0}}
 [data-page=results] .info .pos::before{content:"Look 01 · ";color:var(--deep);letter-spacing:.16em;text-transform:uppercase;font-size:11px}
 [data-page=results] .sum{border-top:1px solid var(--deep)}
-[data-page=drop-ping] .prev h2::before{content:"Fig. 1";display:block;font-family:var(--text);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--deep);margin-bottom:6px}
+[data-page=ping] .prev h2::before{content:"Fig. 1";display:block;font-family:var(--text);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--deep);margin-bottom:6px}
 /* price tags like cardboard swing tags */
 #look .ptag,.stage .tag{border-radius:var(--radius-tag);padding-left:24px;background:var(--tag);clip-path:polygon(13px 0,100% 0,100% 100%,13px 100%,0 50%);box-shadow:none;border:0}
 #look .ptag::before,.stage .tag::before{content:"";position:absolute;left:10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:var(--radius-round);background:rgba(7,18,14,.55);border:0}
@@ -647,61 +647,61 @@ html,body{overflow-x:clip}
   #results .side{grid-column:2;grid-row:2}
 }
 
-/* ---------- 5 Drop Ping ---------- */
-#drop-ping .dp{display:grid;gap:40px;padding:24px 20px 56px;max-width:1200px;margin:0 auto}
-#drop-ping h1{font-size:clamp(36px,5vw,60px);line-height:1.05;text-wrap:balance}
-#drop-ping .lede{color:var(--muted);margin-top:8px;max-width:46ch}
-#drop-ping .setup{display:grid;gap:26px;align-content:start}
-#drop-ping .watch{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-#drop-ping .watch label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
-#drop-ping .watch input{width:20px;height:20px;accent-color:var(--deep);margin:0}
-#drop-ping .watch b{font-weight:500;display:block}
-#drop-ping .watch small{display:block;font-size:12px;color:var(--muted)}
-#drop-ping .watch .p{font-weight:600}
-#drop-ping .tiles.t2{grid-template-columns:repeat(2,1fr)}
-#drop-ping .tiles.t3{grid-template-columns:repeat(3,1fr)}
-#drop-ping .field{display:block;width:100%;min-height:48px;margin-top:10px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--white);font-size:16px}
-#drop-ping .field[hidden]{display:none}
-#drop-ping .field[aria-invalid=true]{border:2px solid var(--deep)}
-#drop-ping .err{margin-top:8px;font-size:13px;color:var(--deep);font-weight:500}
-#drop-ping .err[hidden]{display:none}
-#drop-ping .hours{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-#drop-ping .hours input{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--white);font-size:16px}
-#drop-ping .done{margin-top:4px;padding:16px;border-radius:var(--radius-md);background:var(--beige);font-size:14px}
-#drop-ping .done[hidden],#drop-ping .cta[hidden]{display:none}
-#drop-ping .done b{font-weight:600;display:block;font-size:16px;margin-bottom:2px}
-#drop-ping .done .acts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
-#drop-ping .prev{display:grid;gap:36px;align-content:start}
-#drop-ping .prev h2{font-size:30px;line-height:1.1}
-#drop-ping .prev .k{margin-top:4px}
-#drop-ping .frame{border-radius:var(--radius-card);background:var(--white);box-shadow:var(--shadow-card);border:1px solid var(--line);overflow:hidden}
-#drop-ping .frame .chrome{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--metal);color:var(--ink);font-size:13px}
-#drop-ping .frame .chrome .brand{font-size:18px;min-height:0}
-#drop-ping .frame .chrome .mark{width:18px;height:18px}
-#drop-ping .alert{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px;padding:16px;border-bottom:1px solid var(--line)}
-#drop-ping .alert:last-child{border-bottom:0}
-#drop-ping .alert .ic{grid-row:span 3;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-round);background:var(--sand);color:var(--deep)}
-#drop-ping .alert .ic svg{width:20px;height:20px}
-#drop-ping .alert .ty{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
-#drop-ping .alert b{font-weight:600}
-#drop-ping .alert .pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-#drop-ping .alert .new{font-size:22px;font-weight:600;color:var(--deep)}
-#drop-ping .alert .old{text-decoration:line-through;color:var(--muted)}
-#drop-ping .alert .go{justify-self:start;margin-top:8px;min-height:40px}
-#drop-ping .alert.quiet .ic{background:var(--beige)}
-#drop-ping .mail .meta{padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
-#drop-ping .mail .meta b{color:var(--ink);font-weight:600}
-#drop-ping .mail .body{padding:22px 18px;display:grid;gap:10px}
-#drop-ping .mail .body .display{font-size:28px;line-height:1.1}
-#drop-ping .mail .body .pr{display:flex;align-items:baseline;gap:12px}
-#drop-ping .mail .body .new{font-size:32px;font-weight:600;color:var(--deep)}
-#drop-ping .mail .body .old{text-decoration:line-through;color:var(--muted)}
-#drop-ping .mail .body .cta{width:auto;justify-self:start}
-#drop-ping .mail .foot{padding:12px 18px;background:var(--beige);font-size:12px;color:var(--muted)}
+/* ---------- 5 P!ng ---------- */
+#ping .dp{display:grid;gap:40px;padding:24px 20px 56px;max-width:1200px;margin:0 auto}
+#ping h1{font-size:clamp(36px,5vw,60px);line-height:1.05;text-wrap:balance}
+#ping .lede{color:var(--muted);margin-top:8px;max-width:46ch}
+#ping .setup{display:grid;gap:26px;align-content:start}
+#ping .watch{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+#ping .watch label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#ping .watch input{width:20px;height:20px;accent-color:var(--deep);margin:0}
+#ping .watch b{font-weight:500;display:block}
+#ping .watch small{display:block;font-size:12px;color:var(--muted)}
+#ping .watch .p{font-weight:600}
+#ping .tiles.t2{grid-template-columns:repeat(2,1fr)}
+#ping .tiles.t3{grid-template-columns:repeat(3,1fr)}
+#ping .field{display:block;width:100%;min-height:48px;margin-top:10px;padding:0 14px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--white);font-size:16px}
+#ping .field[hidden]{display:none}
+#ping .field[aria-invalid=true]{border:2px solid var(--deep)}
+#ping .err{margin-top:8px;font-size:13px;color:var(--deep);font-weight:500}
+#ping .err[hidden]{display:none}
+#ping .hours{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#ping .hours input{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--white);font-size:16px}
+#ping .done{margin-top:4px;padding:16px;border-radius:var(--radius-md);background:var(--beige);font-size:14px}
+#ping .done[hidden],#ping .cta[hidden]{display:none}
+#ping .done b{font-weight:600;display:block;font-size:16px;margin-bottom:2px}
+#ping .done .acts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+#ping .prev{display:grid;gap:36px;align-content:start}
+#ping .prev h2{font-size:30px;line-height:1.1}
+#ping .prev .k{margin-top:4px}
+#ping .frame{border-radius:var(--radius-card);background:var(--white);box-shadow:var(--shadow-card);border:1px solid var(--line);overflow:hidden}
+#ping .frame .chrome{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--metal);color:var(--ink);font-size:13px}
+#ping .frame .chrome .brand{font-size:18px;min-height:0}
+#ping .frame .chrome .mark{width:18px;height:18px}
+#ping .alert{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px;padding:16px;border-bottom:1px solid var(--line)}
+#ping .alert:last-child{border-bottom:0}
+#ping .alert .ic{grid-row:span 3;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-round);background:var(--sand);color:var(--deep)}
+#ping .alert .ic svg{width:20px;height:20px}
+#ping .alert .ty{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+#ping .alert b{font-weight:600}
+#ping .alert .pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#ping .alert .new{font-size:22px;font-weight:600;color:var(--deep)}
+#ping .alert .old{text-decoration:line-through;color:var(--muted)}
+#ping .alert .go{justify-self:start;margin-top:8px;min-height:40px}
+#ping .alert.quiet .ic{background:var(--beige)}
+#ping .mail .meta{padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+#ping .mail .meta b{color:var(--ink);font-weight:600}
+#ping .mail .body{padding:22px 18px;display:grid;gap:10px}
+#ping .mail .body .display{font-size:28px;line-height:1.1}
+#ping .mail .body .pr{display:flex;align-items:baseline;gap:12px}
+#ping .mail .body .new{font-size:32px;font-weight:600;color:var(--deep)}
+#ping .mail .body .old{text-decoration:line-through;color:var(--muted)}
+#ping .mail .body .cta{width:auto;justify-self:start}
+#ping .mail .foot{padding:12px 18px;background:var(--beige);font-size:12px;color:var(--muted)}
 @media (min-width:960px){
-  #drop-ping .dp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:72px;padding:40px 40px 64px}
-  #drop-ping .head{grid-column:1/-1}
-  #drop-ping .prev{position:sticky;top:24px}
+  #ping .dp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:72px;padding:40px 40px 64px}
+  #ping .head{grid-column:1/-1}
+  #ping .prev{position:sticky;top:24px}
 }
 /* fashion magazine touch (Mika, 27/12: option 4 in drafts/v12.html): issue numbers, thin rules, a running title */
 .mag-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--deep)}
@@ -767,7 +767,7 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:no-preference){
   #results .look.fresh .ptag{animation:tagin .65s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--d)}
   #results .look.fresh .box{animation:fadein .5s var(--ease-out) .7s both}
-  #drop-ping .phone .alert{animation:ping .7s cubic-bezier(.3,1.25,.5,1) both;animation-delay:var(--d)}
+  #ping .phone .alert{animation:ping .7s cubic-bezier(.3,1.25,.5,1) both;animation-delay:var(--d)}
 }
 @keyframes tagin{from{opacity:0;transform:translate(var(--tx,0),var(--ty,0)) translateY(-26px) rotate(-9deg)}}
 @keyframes fadein{from{opacity:0}}
@@ -778,17 +778,17 @@ html,body{overflow-x:clip}
 #results .prints button:hover{opacity:1;transform:translateY(-2px)}
 #results .prints button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--cream),0 0 0 4px var(--deep)}
 /* the pings, on a phone */
-#drop-ping .phone{position:relative;justify-self:center;width:min(100%,360px);min-height:600px;padding:12px;border-radius:52px;background:#07120e;box-shadow:0 0 0 1.5px rgba(11,42,32,.35),0 50px 80px -40px rgba(5,26,19,.6)}
-#drop-ping .phone .glass{position:relative;display:flex;flex-direction:column;min-height:576px;padding:60px 10px 14px;border-radius:41px;overflow:hidden;background:linear-gradient(rgba(5,26,19,.28),rgba(5,26,19,.5)),50% 0/cover;color:var(--white)}
-#drop-ping .phone .glass::before{content:"";position:absolute;left:50%;top:12px;width:92px;height:26px;margin-left:-46px;border-radius:99px;background:#07120e}
-#drop-ping .phone .clk{text-align:center;font-family:var(--display);font-size:78px;line-height:1}
-#drop-ping .phone .day{text-align:center;font-size:14px;margin:0 0 22px}
-#drop-ping .phone #pings{display:grid;gap:8px;margin-top:auto;color:var(--ink)}
-#drop-ping .phone .alert{border:0;border-radius:20px;background:rgba(255,255,255,.95);padding:12px 14px;grid-template-columns:36px minmax(0,1fr);gap:1px 12px}
-#drop-ping .phone .alert .ic{width:36px;height:36px;background:var(--sand)}
-#drop-ping .phone .alert .go{min-height:36px;margin-top:6px}
-@media (pointer:coarse){#drop-ping .phone .alert .go{min-height:44px}}
-#drop-ping .phone .alert .k{margin:0}
+#ping .phone{position:relative;justify-self:center;width:min(100%,360px);min-height:600px;padding:12px;border-radius:52px;background:#07120e;box-shadow:0 0 0 1.5px rgba(11,42,32,.35),0 50px 80px -40px rgba(5,26,19,.6)}
+#ping .phone .glass{position:relative;display:flex;flex-direction:column;min-height:576px;padding:60px 10px 14px;border-radius:41px;overflow:hidden;background:linear-gradient(rgba(5,26,19,.28),rgba(5,26,19,.5)),50% 0/cover;color:var(--white)}
+#ping .phone .glass::before{content:"";position:absolute;left:50%;top:12px;width:92px;height:26px;margin-left:-46px;border-radius:99px;background:#07120e}
+#ping .phone .clk{text-align:center;font-family:var(--display);font-size:78px;line-height:1}
+#ping .phone .day{text-align:center;font-size:14px;margin:0 0 22px}
+#ping .phone #pings{display:grid;gap:8px;margin-top:auto;color:var(--ink)}
+#ping .phone .alert{border:0;border-radius:20px;background:rgba(255,255,255,.95);padding:12px 14px;grid-template-columns:36px minmax(0,1fr);gap:1px 12px}
+#ping .phone .alert .ic{width:36px;height:36px;background:var(--sand)}
+#ping .phone .alert .go{min-height:36px;margin-top:6px}
+@media (pointer:coarse){#ping .phone .alert .go{min-height:44px}}
+#ping .phone .alert .k{margin:0}
 
 /* 4 printed paper: a soft grain on the page, and a framed photo with a caption */
 .cap{display:none}
@@ -820,8 +820,8 @@ html,body{overflow-x:clip}
 @media (pointer:coarse){#results .where summary{min-height:44px}}
 #results .where .nm{display:block;font-size:13px;color:var(--ink);margin-top:1px}
 #results .sum .warn{margin-top:10px}
-#drop-ping .setup.none>:not(:first-child){display:none}
-#drop-ping .foot u{text-underline-offset:3px}
+#ping .setup.none>:not(:first-child){display:none}
+#ping .foot u{text-underline-offset:3px}
 #preferences .blk{border:0;margin:0;padding:0;min-width:0}
 /* only on real results: the store's own photo, and the access code of our server */
 #results .where .pic{position:relative;min-height:80px;padding-left:68px}
@@ -935,7 +935,7 @@ html,body{overflow-x:clip}
         <li><h3>Searches the stores</h3><p>Pieces like yours from stores around the world, side by side.</p></li>
         <li><h3>Hunts the coupon</h3><p>Codes and coming sales, with how reliable each one is.</p></li>
         <li><h3>Checks the real price</h3><p>Shipping and taxes included. When something isn't confirmed, it says so.</p></li>
-        <li><h3>Keeps watching</h3><p>Not today? Drop Ping tells you when the price drops or your size is back.</p></li>
+        <li><h3>Keeps watching</h3><p>Not today? P!ng tells you when the price drops or your size is back.</p></li>
       </ol>
     </div>
   </div>
@@ -1033,12 +1033,12 @@ html,body{overflow-x:clip}
   </div>
 </section>
 
-<!-- 5 Drop Ping -->
-<section class="screen" id="drop-ping" aria-labelledby="dp-h" hidden>
+<!-- 5 P!ng -->
+<section class="screen" id="ping" aria-labelledby="dp-h" hidden>
   <div class="dp">
     <div class="head">
-      <p class="mag-top" aria-hidden="true">No. 05 — Drop Ping</p>
-<h1 id="dp-h" tabindex="-1">Not ready to buy? Drop Ping will watch it.</h1>
+      <p class="mag-top" aria-hidden="true">No. 05 — P!ng</p>
+<h1 id="dp-h" tabindex="-1">Not ready to buy? P!ng will watch it.</h1>
       <p class="lede">We check the stores for you and ping you when the price drops, a piece is back in stock, or a new coupon shows up.</p>
     </div>
     <form class="setup" id="setup" novalidate>
@@ -1227,7 +1227,7 @@ window.HM = {
   // S is the look on screen and R its result: the sample (D), or a real look from the agents, which has S.live
   var D=SAMPLE, S=D, R=S.result, H=HM, $=function(id){return document.getElementById(id)};
   var NAMES={cheapest:"Cheapest",closest:"Closest match",quality:"Best quality"};
-  var SCREENS=["start","preferences","hunting","results","drop-ping"];
+  var SCREENS=["start","preferences","hunting","results","ping"];
   // what the person chose, carried from screen to screen (in the shape of HuntRequest, docs/contracts.md)
   var req={look:null, budget:S.request.budget, destination:"IL", currency:"ILS", priorities:["price","similarity"], selected:{}, size:{}};
   R.items.forEach(function(it){req.selected[it.id]=true});
@@ -1251,21 +1251,21 @@ window.HM = {
   function toast(t){var el=$('toast');el.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(function(){el.textContent=''},4000)}
   function clearTimers(){timers.forEach(function(t){clearTimeout(t);clearInterval(t)});timers=[];turn++}
 
-  // ---------- routing: one screen at a time, by the address (#start ... #drop-ping), so Back works ----------
+  // ---------- routing: one screen at a time, by the address (#start ... #ping), so Back works ----------
   function route(){
     var id=location.hash.replace(/^#\/?/,'');
     if(SCREENS.indexOf(id)<0)id="start";
-    if((id==="preferences"||id==="results"||id==="drop-ping")&&!req.look)useSample(true);
-    // a real look has no pieces before the agents read it, and Drop Ping is not built yet
+    if((id==="preferences"||id==="results"||id==="ping")&&!req.look)useSample(true);
+    // a real look has no pieces before the agents read it, and P!ng is not built yet
     if(S.live&&id!=="start"&&id!=="hunting"&&!R.items.length){location.replace('#/start');return}
-    if(S.live&&id==="drop-ping"){location.replace('#/results');return}
+    if(S.live&&id==="ping"){location.replace('#/results');return}
     clearTimers();
     document.body.dataset.screen=id;$('toast').textContent='';
     SCREENS.forEach(function(s){$(s).hidden=s!==id});
     $('bar').classList.toggle('on-results',id==="results"&&!$('res-main').hidden);
     document.querySelector('.m-vers').hidden=id!=="results";
-    document.title='HuntMe · '+{start:"Start",preferences:"What to hunt",hunting:"Hunting",results:"Results","drop-ping":"Drop Ping"}[id];
-    ({start:enterStart,preferences:enterPrefs,hunting:enterHunt,results:enterResults,"drop-ping":enterDrop})[id]();
+    document.title='HuntMe · '+{start:"Start",preferences:"What to hunt",hunting:"Hunting",results:"Results","ping":"P!ng"}[id];
+    ({start:enterStart,preferences:enterPrefs,hunting:enterHunt,results:enterResults,"ping":enterDrop})[id]();
     window.scrollTo(0,0);
     // move keyboard and screen reader focus to the new screen's heading
     if(route.ready){var h=[].slice.call($(id).querySelectorAll('h1')).find(function(x){return x.offsetParent});if(h)h.focus({preventScroll:true})}
@@ -1398,7 +1398,7 @@ window.HM = {
     var P=['','<div class="paper"><p class="k">Double-breasted wool coat</p><ul>'+c.map(function(o,i){return '<li'+(i?'':' class="best"')+'><span>'+o.store+'</span><span>'+sum(o)+'</span></li>'}).join('')+'</ul></div>',
       '<div class="paper tick"><div><p class="k">'+k.store+' · '+k.coupon.description+'</p><p class="code">'+k.coupon.code+'</p></div><p class="off">−'+H.money(k.price.discount)+'</p></div>',
       '<div class="paper"><p class="k">'+c[0].store+', to Israel</p>'+ln('Item',H.money(pr.item))+ln('Shipping',H.money(pr.shipping))+ln('Taxes',H.money(pr.duties))+'<div class="tot"><span>To your door</span><b>'+H.money(pr.total)+'</b></div></div>',
-      '<div class="paper"><p class="k">Drop Ping · Price drop</p><div class="tot"><span>Your coat just got cheaper</span></div><div class="tot"><span class="old">'+H.money(pr.total)+'</span><b>'+H.money(pr.total-pr.item*.1*1.18)+'</b></div></div>'];
+      '<div class="paper"><p class="k">P!ng · Price drop</p><div class="tot"><span>Your coat just got cheaper</span></div><div class="tot"><span class="old">'+H.money(pr.total)+'</span><b>'+H.money(pr.total-pr.item*.1*1.18)+'</b></div></div>'];
     P.forEach(function(h,i){if(!h)return;var d=document.createElement('div');d.className='pan';d.dataset.p=i+1;d.innerHTML=h;d.querySelectorAll('li,.ln,.tot').forEach(function(x,j){x.style.setProperty('--n',j)});pin.appendChild(d)});
     pin.insertAdjacentHTML('beforeend','<span class="smp">Sample data</span><i class="thread"></i>');
     var seam=$('steps').querySelector('.seam'), lis=[].slice.call($('steps').children).filter(function(l){return l!==seam}), pans=[].slice.call(pin.querySelectorAll('.pan')), now=0;
@@ -1563,7 +1563,7 @@ window.HM = {
 
   // ---------- 3 Hunting (loading), then results, nothing found, or the error ----------
   // the five agents, in the order of the chain. Not live progress: see screens/questions-for-amit.md, 3
-  var STEPS=["Finding every piece in your look","Searching stores around the world","Hunting coupons and sales","Checking the price to your door","Getting Drop Ping ready to watch"];
+  var STEPS=["Finding every piece in your look","Searching stores around the world","Hunting coupons and sales","Checking the price to your door","Getting P!ng ready to watch"];
   function enterHunt(){
     var sec=$('hunting');sec.classList.remove('failed');$('hunt').setAttribute('aria-busy','true');
     if(S.live){realHunt();return}
@@ -1793,7 +1793,7 @@ window.HM = {
     rows.forEach(function(r){h+='<li class="'+(r.v.indexOf(res.v)>-1?'on':'')+'">'+row(r.o,r.v,r.v.indexOf(res.v)>-1)+'</li>'});
     out.forEach(function(o){
       h+='<li class="out"><div><b>'+o.store+'</b><small>Sold out'+(mySize(it.id)?' in size '+mySize(it.id):'')+'</small></div><span class="wp">'+(o.price.item==null?'<small>Price not known</small>':H.money(o.price.item)+'<small>item only</small>')+'</span>'+
-        '<div class="more">'+(S.live?store(o,'See it at the store'):'<a class="go light" href="#/drop-ping" style="width:auto" aria-label="Ping me when it\'s back">P!ng me when it\'s back</a>')+'</div></li>';
+        '<div class="more">'+(S.live?store(o,'See it at the store'):'<a class="go light" href="#/ping" style="width:auto" aria-label="Ping me when it\'s back">P!ng me when it\'s back</a>')+'</div></li>';
     });
     h+='</ul>';
     $('info').innerHTML=h;
@@ -1813,7 +1813,7 @@ window.HM = {
         '<p class="fine">'+(anyEst?'Includes shipping and taxes. ~ means part of it is our estimate':'Includes shipping and taxes')+'</p>'+
         (unsure.length?'<p class="warn">Shipping to '+dest()+' not confirmed for the '+and(unsure)+'</p>':'');
     }
-    if(!S.live)h+='<a class="go" href="#/drop-ping"'+(watches[listKey()]?'>You are watching this. Change it':' aria-label="Ping it: watch this '+(list.length===1?'piece':'look')+'">P!ng it')+'</a><p class="under">Drop Ping tells you when a price drops</p>';
+    if(!S.live)h+='<a class="go" href="#/ping"'+(watches[listKey()]?'>You are watching this. Change it':' aria-label="Ping it: watch this '+(list.length===1?'piece':'look')+'">P!ng it')+'</a><p class="under">P!ng tells you when a price drops</p>';
     $('sum').innerHTML=h;
     if(v.total!=null){if(was.total!=null&&was.total!==v.total)roll($('sum').querySelector('.big'),was.total,v.total,v.offers.some(est)?'~':'');was.total=v.total}
   }
@@ -1855,7 +1855,7 @@ window.HM = {
     var again=[].slice.call(document.querySelectorAll((inBar?'.bar ':inPr?'.prints ':'')+keep)).find(function(x){return x.offsetParent});if(again)again.focus({preventScroll:true});
   });
 
-  // ---------- 5 Drop Ping ----------
+  // ---------- 5 P!ng ----------
   var mail=$('mail');
   // a close crop of the coat, so no face sits under the clock
   $('glass').style.background='linear-gradient(rgba(5,26,19,.5),rgba(5,26,19,.35)),url('+S.look+') 42% 48%/auto 230%';
@@ -1863,7 +1863,7 @@ window.HM = {
   // example pings, built from the pieces on the list
   function drawPings(v){
     var name=function(o){return R.items.find(function(x){return x.id===o.item_id})}, on=function(k,id){return !!document.querySelector('#watch input[data-row='+k+'][value='+id+']:checked')}, off=v.offers.filter(function(o){return on('in',o.item_id)}), out=(R.sold_out||[]).find(function(o){return on('out',o.item_id)});
-    document.querySelector('#drop-ping .prev').hidden=!off.length;if(!off.length)return;
+    document.querySelector('#ping .prev').hidden=!off.length;if(!off.length)return;
     function less(o,x){return (est(o)?'~':'')+H.money(shown(o)-o.price.item*x*(o.price.duties?1.18:1))}
     function al(ic,ty,o,body,quiet){return '<div class="alert'+(quiet?' quiet':'')+'"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'+IC[ic]+'</svg></span><span class="ty"><span>'+ty+'</span></span><b>'+name(o).label+'</b>'+body+'</div>'}
     var o=off[0], was=sum(o), now=less(o,.1), pr='<p class="pr num"><span class="new">'+now+'</span><span class="old"><span class="sr">was </span>'+was+'</span></p>';
@@ -1873,7 +1873,7 @@ window.HM = {
     if(c)h+=al('cut','New coupon',c,'<p class="k num">Now '+less(c,.1)+' with a new coupon. It was '+sum(c)+'.</p>',1);
     $('pings').innerHTML=h;[].forEach.call($('pings').children,function(a,i,l){a.style.setProperty('--d',(.35+(l.length-1-i)*.28).toFixed(2)+'s')});
     var sh=H.short(name(o)).toLowerCase();
-    $('ping-mail').innerHTML='<div class="meta"><b>HuntMe Drop Ping</b><br>Price drop: '+name(o).label+'</div><div class="body"><p class="display">Your '+sh+' just got cheaper</p>'+pr+'<button class="cta" type="button" data-store>Go to store</button></div><p class="foot">You get this because you watch this '+(picked().length===1?'piece':'look')+' on HuntMe. <u>Stop watching</u></p>';
+    $('ping-mail').innerHTML='<div class="meta"><b>HuntMe P!ng</b><br>Price drop: '+name(o).label+'</div><div class="body"><p class="display">Your '+sh+' just got cheaper</p>'+pr+'<button class="cta" type="button" data-store>Go to store</button></div><p class="foot">You get this because you watch this '+(picked().length===1?'piece':'look')+' on HuntMe. <u>Stop watching</u></p>';
   }
   var watches={};
 // "P!ng" on the screen, "Ping" for a screen reader
@@ -1925,7 +1925,7 @@ function goText(t){$('watch-go').textContent=t;$('watch-go').setAttribute('aria-
     var m=+document.querySelector('[name=un]:checked').value, d=new Date();d.setMonth(d.getMonth()+m);
     var un=m?d.toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'}):'';
     var when=trig.length===3?'the price drops, a piece is back or there\'s a new coupon':trig.join(' or ');
-    $('done').innerHTML='<b>Drop Ping is watching '+(n===1?'1 piece':n+' pieces')+(rows>n?' in '+rows+' offers':'')+'.</b>'+
+    $('done').innerHTML='<b>P!ng is watching '+(n===1?'1 piece':n+' pieces')+(rows>n?' in '+rows+' offers':'')+'.</b>'+
       "We'll check the stores "+ev+' and ping you '+'here in HuntMe'+(email?' and by email at '+mail.value.trim().replace(/</g,'&lt;'):'')+' when '+when+', between '+clock(from)+' and '+clock(to)+', Israel time'+(un?', until '+un:', until you stop it')+'.'+
       '<div class="acts"><a class="linkish" href="#/results">Back to your results</a><button class="linkish" type="button" data-stop>Stop watching</button><a class="linkish" href="#/start">Hunt another look</a></div>';
     $('done').hidden=false;$('watch-go').hidden=true;$('acct').hidden=true;watches[listKey()]=$('done').innerHTML;
@@ -1941,7 +1941,7 @@ function goText(t){$('watch-go').textContent=t;$('watch-go').setAttribute('aria-
 <script>
 (function(){
   // the running band, placed right under the top bar
-  var m=document.querySelector('.marq'),words=['We hunt','You wear','Five agents','Every piece','The lowest price to your door','Drop Ping watches for you'],h='';
+  var m=document.querySelector('.marq'),words=['We hunt','You wear','Five agents','Every piece','The lowest price to your door','P!ng watches for you'],h='';
   for(var r=0;r<4;r++)words.forEach(function(w){h+='<span>'+w+'</span>'});
   m.firstChild.innerHTML=h;
   document.addEventListener('mouseleave',function(){document.querySelector('.cur').classList.remove('on')});
