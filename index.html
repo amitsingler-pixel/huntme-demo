@@ -796,7 +796,6 @@ html,body{overflow-x:clip}
 .cap b{font-weight:500;color:var(--deep)}
 #results .look,#preferences .stage{border-radius:0;outline:1px solid var(--frame);outline-offset:10px}
 #results .look>.cap,#preferences .stage>.cap{position:absolute;z-index:4;left:0;right:0;bottom:0;margin:0;padding:10px 14px;background:var(--cream)}
-#start .chip[data-n]::before{content:attr(data-n)!important;font-weight:600;opacity:.85}
 /* where it ships: one quiet line, the tiles open under it */
 #start .place>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:32px;font-size:13px;color:var(--muted);cursor:pointer;list-style:none}
 #start .place>summary::-webkit-details-marker{display:none}
@@ -1342,7 +1341,7 @@ window.HM = {
     if(!f)return;
     opening=null;
     var name=f.name.length>28?f.name.slice(0,26)+'…':f.name;
-    if(!LIVE){useSample(true);added('Got '+name,'The demo goes on with our sample look');return}
+    if(!LIVE){useSample(true);added('This demo shows our sample look','Your own photo works in the live version');return}
     // a smaller copy goes to the server, without what the camera wrote in the file (the place, for one)
     var img=new Image(), u=URL.createObjectURL(f);
     img.onload=function(){
@@ -1364,7 +1363,7 @@ window.HM = {
   var LOOK_ERR=$('up-err').textContent, opening=null, goOn=false;
   $('use-sample').onclick=function(){useSample();toast('Sample look added.')};
   $('link').addEventListener('change',function(){var bad=!!this.value.trim()&&!this.checkValidity(),er=$('up-err');er.textContent=bad?"That doesn't look like a link. It should start with https://":LOOK_ERR;er.hidden=!bad;this.setAttribute('aria-invalid',bad);if(bad||!this.value.trim())return;
-    if(!LIVE){useSample(true);added('Link added','The demo goes on with our sample look');return}
+    if(!LIVE){useSample(true);added('This demo shows our sample look','Your own link works in the live version');return}
     var link=new URL(this.value.trim()).href.replace(/[()'"]/g,function(c){return '%'+c.charCodeAt(0).toString(16)}), img=new Image();
     opening=img;goOn=false; // Start can be pressed before the photo has opened: it then goes on by itself
     img.onload=function(){if(opening!==img)return;opening=null;realLook(link,img.naturalWidth,img.naturalHeight);added('Link added','Tap to use a photo instead');if(goOn)$('start-form').requestSubmit()};
@@ -1376,7 +1375,7 @@ window.HM = {
   fill();
   br.oninput=function(){req.budget=+br.value;bn.value=H.money(req.budget);fill()};
   bn.onchange=function(){var n=parseInt(bn.value.replace(/[^\d]/g,''),10);if(n>0){req.budget=n;br.value=Math.min(3000,Math.max(200,n));fill()}bn.value=H.money(req.budget)};
-  function drawPri(){document.querySelectorAll('[name=pri]').forEach(function(x){var n=req.priorities.indexOf(x.value)+1,l=x.closest('.chip');if(n)l.dataset.n=n;else delete l.dataset.n});$('pri-note').hidden=!!S.live||!req.priorities.some(function(p){return ['price','similarity','quality'].indexOf(p)<0})}
+  function drawPri(){$('pri-note').hidden=!!S.live||!req.priorities.some(function(p){return ['price','similarity','quality'].indexOf(p)<0})}
   document.querySelectorAll('[name=pri]').forEach(function(x){x.onchange=function(){req.priorities=req.priorities.filter(function(p){return p!==x.value});if(x.checked)req.priorities.push(x.value);drawPri()}});
   drawPri();
   $('start-form').onsubmit=function(e){
