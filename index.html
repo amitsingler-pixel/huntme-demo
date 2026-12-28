@@ -822,6 +822,20 @@ html,body{overflow-x:clip}
 #results .sum .warn{margin-top:10px}
 #ping .setup.none>:not(:first-child){display:none}
 #ping .foot u{text-underline-offset:3px}
+.bar .mine{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ink);font-weight:500;font-size:14px;text-underline-offset:3px}
+.bar .mine[hidden]{display:none}
+#ping .state .acts{display:flex;flex-wrap:wrap;gap:4px 18px}
+#ping .dp.only .setup{display:none}
+#ping .state [aria-disabled=true]{opacity:.55;cursor:default}
+#ping .tile:has(:disabled){opacity:.6;cursor:default}
+.bar .right{display:flex;align-items:center;gap:22px}
+@media (max-width:420px){.bar .right{gap:12px}.bar .mine{font-size:13px}}
+@media (min-width:960px){
+  #ping .prev.live{align-self:start}
+  #ping .dp.only .prev{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:72px;position:static}
+  #ping .dp.only .phone{margin-top:-190px}
+}
+#ping .phone[hidden],#ping .mail[hidden]{display:none}
 #preferences .blk{border:0;margin:0;padding:0;min-width:0}
 /* only on real results: the store's own photo, and the access code of our server */
 #results .where .pic{position:relative;min-height:80px;padding-left:68px}
@@ -840,6 +854,7 @@ html,body{overflow-x:clip}
   <a class="brand" href="#/start"><span class="mark" aria-hidden="true"></span>HuntMe</a>
   <div class="vers num" role="group" aria-label="Version" data-vers></div>
   <div class="right">
+    <a class="mine num" id="mine" href="#/ping/mine" hidden></a>
     <details class="demo" id="demo">
       <summary>Sample data</summary>
       <div class="menu">
@@ -989,7 +1004,7 @@ html,body{overflow-x:clip}
         </div>
         <p class="hint" style="margin-top:8px">Not sure? We'll leave the size open and won't guess.</p>
       </div>
-      <div><button class="cta arr" type="button" id="go"></button><p class="under">A minute or two. No account needed</p><p class="back"><a class="linkish" href="#/start">Back to start</a></p></div>
+      <div><button class="cta arr" type="button" id="go"></button><p class="under">Usually 2 to 5 minutes. No account needed</p><p class="back"><a class="linkish" href="#/start">Back to start</a></p></div>
     </div>
   </div>
 </section>
@@ -1057,7 +1072,7 @@ html,body{overflow-x:clip}
       <fieldset class="blk"><legend class="k">Where</legend>
         <div class="tiles t2">
           <label class="tile"><input class="sr" type="radio" name="ch" value="in_app" checked><b>Only in HuntMe</b></label>
-          <label class="tile"><input class="sr" type="radio" name="ch" value="email"><b>HuntMe and email</b></label>
+          <label class="tile"><input class="sr" type="radio" name="ch" value="email" disabled><b id="ch-mail">Email, coming soon</b></label>
         </div>
         <input class="field" id="mail" type="email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" aria-describedby="mail-err" hidden>
         <p class="err" id="mail-err" hidden>Add your email so we know where to send the ping, like you@example.com.</p>
@@ -1087,9 +1102,9 @@ html,body{overflow-x:clip}
     </form>
 
     <section class="prev" aria-labelledby="prev-h">
-      <div><h2 id="prev-h">What a ping looks like</h2><p class="k">An example for your list. The same ping can also reach your email</p></div>
-      <div class="phone" role="group" aria-label="In HuntMe"><div class="glass" id="glass">
-        <p class="clk" aria-hidden="true">9:41</p><p class="day">Example pings</p>
+      <div class="state"><h2 id="prev-h">What a ping looks like</h2><p class="k" id="prev-p">An example for your list. Pings by email are coming soon</p><div class="acts" id="prev-acts"></div></div>
+      <div class="phone" id="phone" role="group" aria-label="In HuntMe"><div class="glass" id="glass">
+        <p class="clk" id="clk" aria-hidden="true">9:41</p><p class="day" id="day">Example pings</p>
         <div id="pings"></div>
       </div></div>
       <div class="frame mail num" role="group" aria-label="By email" id="ping-mail"></div>
@@ -1236,6 +1251,10 @@ window.HM = {
   var ran=null, hunted=null;
   // our server (server/server.py) sets this on the page. Without it everything runs on the sample data
   var LIVE=window.HUNTME_LIVE||null, turn=0;
+  // the real watches this browser asked for: { id, key: the list it is for, n: pings already seen }
+  var saved=[], only=false;
+  function readPings(){var l=JSON.parse(localStorage.getItem('huntme-pings'));return Array.isArray(l)?l.filter(function(x){return x&&x.id}):[]}
+  try{if(LIVE)saved=readPings()}catch(e){}
   function copy(x){return JSON.parse(JSON.stringify(x))}
   var fresh=true;
   function huntDone(how){fresh=true;ran=how;hunted=copy({selected:req.selected,size:req.size})}
@@ -1253,12 +1272,13 @@ window.HM = {
 
   // ---------- routing: one screen at a time, by the address (#start ... #ping), so Back works ----------
   function route(){
-    var id=location.hash.replace(/^#\/?/,'');
+    var id=location.hash.replace(/^#\/?/,''), all2=id==='ping/mine';if(all2)id='ping';
     if(SCREENS.indexOf(id)<0)id="start";
-    if((id==="preferences"||id==="results"||id==="ping")&&!req.look)useSample(true);
-    // a real look has no pieces before the agents read it, and P!ng is not built yet
-    if(S.live&&id!=="start"&&id!=="hunting"&&!R.items.length){location.replace('#/start');return}
-    if(S.live&&id==="ping"){location.replace('#/results');return}
+    // someone who comes back later has pings but no look on screen
+    only=id==="ping"&&saved.length>0&&(all2||(S.live?!R.versions:!req.look));
+    if((id==="preferences"||id==="results"||id==="ping")&&!req.look&&!only)useSample(true);
+    // a real look has no pieces before the agents read it
+    if(!only&&S.live&&id!=="start"&&id!=="hunting"&&!R.items.length){location.replace('#/start');return}
     clearTimers();
     document.body.dataset.screen=id;$('toast').textContent='';
     SCREENS.forEach(function(s){$(s).hidden=s!==id});
@@ -1569,7 +1589,7 @@ window.HM = {
     if(S.live){realHunt();return}
     $('change').textContent='Change what to hunt';$('change').href='#/preferences';
     $('hunt-h').textContent='The hunt is on';
-    $('hunt-p').textContent='Five agents are tracking down every piece at the lowest price to your door. It takes a minute or two; the demo is faster.';
+    $('hunt-p').textContent='Five agents are tracking down every piece at the lowest price to your door. It usually takes 2 to 5 minutes; the demo is faster.';
     var k=0;$('now').textContent=STEPS[0];
     timers.push(setInterval(function(){k=Math.min(k+1,STEPS.length-1);$('now').textContent=STEPS[k]},1800));
     // every piece goes through its stores, the price falls, and the lowest one locks. A show on sample data, not live progress
@@ -1615,7 +1635,7 @@ window.HM = {
   function putLook(look){
     S=look;R=S.result;req.look=S.look;req.selected={};ran=hunted=null;res.item=null;watches={};
     R.items.forEach(function(it){req.selected[it.id]=true});
-    $('demo').hidden=!!S.live;$('code-box').hidden=!(S.live&&LIVE.code);
+    $('demo').hidden=!!S.live;$('code-box').hidden=!(LIVE&&LIVE.code&&(S.live||ask2.off==='bad_code'));
     $('mode-note').textContent=S.live?'For now we look for similar pieces only.':'The sample results show similar pieces only.';
     drawPri();build();keep();
   }
@@ -1626,7 +1646,8 @@ window.HM = {
   // a real hunt takes two minutes: a reload of the page must not lose it
   function keep(){try{if(S.live)sessionStorage.setItem('huntme',JSON.stringify({S:S,req:req,ran:ran,hunted:hunted,v:res.v,name:$('up-t').textContent}));else sessionStorage.removeItem('huntme')}catch(e){}}
   function badCode(t){lookErr(t,'code');$('code').focus();$('code').scrollIntoView({block:'center'})}
-  $('code').oninput=function(){this.removeAttribute('aria-invalid');$('up-err').hidden=true;try{sessionStorage.setItem('huntme-code',this.value)}catch(e){}};
+  $('code').oninput=function(){this.removeAttribute('aria-invalid');$('up-err').hidden=true;try{localStorage.setItem('huntme-code',this.value)}catch(e){}};
+  $('code').onchange=function(){if(saved.length)ask2()};
   function api(path,body){
     return fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-HuntMe-Code':encodeURIComponent($('code').value.trim())},body:body?JSON.stringify(body):undefined})
       .then(function(r){return r.json().then(function(j){if(!r.ok)throw j.error;return j})}).catch(function(e){throw typeof e==='string'?e:'offline'});
@@ -1656,7 +1677,7 @@ window.HM = {
         var found=(j.pieces||{})[it.id], li=$('prey').children[i];if(found==null)return;n++;
         li.className=found?'lock':'lock miss';li.querySelector('small').textContent=!found?'No offers this time':(checking?'Checking ':'Found ')+found+(found===1?' offer':' offers');
       });
-      say(checking?'Checking stock, shipping and taxes':'Searching stores around the world'+(n?': '+n+' of '+list.length+' done':''));
+      say(j.step==='coupons'?'Hunting coupons':checking?'Checking stock, shipping and taxes':'Searching stores around the world'+(n?': '+n+' of '+list.length+' done':''));
     }
     function fail(why){
       if(why==='bad_code'){go('start');badCode("This access code isn't right. Check it and try again.");return}
@@ -1692,9 +1713,10 @@ window.HM = {
   if(LIVE){
     $('demo-p').textContent='Our sample look runs on sample data. Add your own photo to search real stores. How the sample hunt ends:';
     $('place-note').textContent='For now we deliver to Israel, in shekels. More countries and currencies are coming.';
-    $('fin-note').textContent='No account needed.';
+    $('fin-note').textContent='No account needed.';$('acct').textContent='No account needed. This browser remembers what you watch';
+    if(LIVE.mail){document.querySelector('[name=ch][value=email]').disabled=false;$('ch-mail').textContent='HuntMe and email'}
     try{
-      $('code').value=sessionStorage.getItem('huntme-code')||'';
+      $('code').value=localStorage.getItem('huntme-code')||'';
       var kept=JSON.parse(sessionStorage.getItem('huntme'));
       if(kept){
         putLook(kept.S);req=kept.req;ran=kept.ran;hunted=kept.hunted;res.v=kept.v;fresh=false;setSizes();keep();
@@ -1771,8 +1793,8 @@ window.HM = {
     var pic=S.live&&web(o.image_url);
     var h='<div'+(pic?' class="pic"><img src="'+pic+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'>')+'<b>'+o.store+'</b><span class="nm">'+o.title+'</span><small>'+tags+(sz?' · Size '+sz:'')+(o.similarity!=null?' · '+Math.round(o.similarity*100)+'% similar':'')+'</small></div><span class="wp">'+price+'</span>'+
       '<div class="more">'+(open?'':'<details><summary>Price details</summary>')+'<p class="bd">'+parts.join(' · ')+'</p>'+'<p class="bd">'+[p.original&&p.original.item!=null&&p.original.currency?H.orig(p.original)+' at the store':'',o.delivery_days?'Arrives in about '+o.delivery_days+' days':''].filter(Boolean).join(' · ')+'</p>'+(open?'':'</details>');
-    if(o.coupon) h+='<span class="coupon">Code '+o.coupon.code+' · '+o.coupon.description+' · reliability: '+o.coupon.reliability+'</span>';
-    if(o.upcoming_sale) h+='<p class="sale"><b>'+o.upcoming_sale.event+'</b> '+(o.upcoming_sale.date_known?'on ':'expected around ')+H.month(o.upcoming_sale.expected)+(o.upcoming_sale.date_known?'':' (estimate from past years)')+'. '+(o.upcoming_sale.advice==='wait'?'Worth waiting.':'Buy now.')+'</p>';
+    if(o.coupon) h+='<span class="coupon">'+(o.coupon.code?'Code '+o.coupon.code+' · ':'')+o.coupon.description+' · reliability: '+o.coupon.reliability+(p.discount?'':' · not taken off this price')+'</span>';
+    if(o.upcoming_sale) h+='<p class="sale"><b>'+o.upcoming_sale.event+'</b> '+(o.upcoming_sale.date_known&&/^\d{4}-\d\d-\d\d$/.test(o.upcoming_sale.expected)?'starts '+new Date(o.upcoming_sale.expected+'T12:00').toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'}):(o.upcoming_sale.date_known?'in ':'expected around ')+H.month(o.upcoming_sale.expected))+(o.upcoming_sale.date_known?'':' (estimate)')+'. '+(o.upcoming_sale.advice==='wait'?'Worth waiting.':'Buy now.')+'</p>';
     if(o.ships_to_destination===null&&p.total==null) h+='<p class="warn">Shipping to '+dest()+' and the price to your door are not confirmed</p>';
     else if(o.ships_to_destination===null) h+='<p class="warn">Shipping to '+dest()+' not confirmed</p>';
     else if(p.total==null) h+='<p class="warn">Price to your door not confirmed</p>';
@@ -1792,8 +1814,8 @@ window.HM = {
     if(!offer(res.v,it.id)) h+='<li class="empty"><p>No offer for the '+NAMES[res.v].toLowerCase()+' version.</p><p>'+(rows.length?'The agents found nothing that fits this version. Other versions below.':(out.length?'Nothing in stock right now.':(S.live?"We couldn't confirm an offer for this piece.":'The agents found nothing for this piece.')))+'</p></li>';
     rows.forEach(function(r){h+='<li class="'+(r.v.indexOf(res.v)>-1?'on':'')+'">'+row(r.o,r.v,r.v.indexOf(res.v)>-1)+'</li>'});
     out.forEach(function(o){
-      h+='<li class="out"><div><b>'+o.store+'</b><small>Sold out'+(mySize(it.id)?' in size '+mySize(it.id):'')+'</small></div><span class="wp">'+(o.price.item==null?'<small>Price not known</small>':H.money(o.price.item)+'<small>item only</small>')+'</span>'+
-        '<div class="more">'+(S.live?store(o,'See it at the store'):'<a class="go light" href="#/ping" style="width:auto" aria-label="Ping me when it\'s back">P!ng me when it\'s back</a>')+'</div></li>';
+      h+='<li class="out"><div><b>'+o.store+'</b><small>Sold out'+(mySize(it.id)?' in size '+mySize(it.id):'')+'</small></div><span class="wp">'+(!o.price.item?'<small>Price not known</small>':H.money(o.price.item)+'<small>'+(S.live&&!o.verified?'item only, not checked':'item only')+'</small>')+'</span>'+
+        '<div class="more">'+(S.live?store(o,'See it at the store'):'')+(o.size_offered===false?'':'<a class="go light" href="#/ping" style="width:auto" aria-label="Ping me when it\'s back">P!ng me when it\'s back</a>')+'</div></li>';
     });
     h+='</ul>';
     $('info').innerHTML=h;
@@ -1813,7 +1835,7 @@ window.HM = {
         '<p class="fine">'+(anyEst?'Includes shipping and taxes. ~ means part of it is our estimate':'Includes shipping and taxes')+'</p>'+
         (unsure.length?'<p class="warn">Shipping to '+dest()+' not confirmed for the '+and(unsure)+'</p>':'');
     }
-    if(!S.live)h+='<a class="go" href="#/ping"'+(watches[listKey()]?'>You are watching this. Change it':' aria-label="Ping it: watch this '+(list.length===1?'piece':'look')+'">P!ng it')+'</a><p class="under">P!ng tells you when a price drops</p>';
+    if(!S.live||v.offers.length)h+='<a class="go" href="#/ping"'+(told()||mine()?'>You are watching this. Change it':' aria-label="Ping it: watch this '+(list.length===1?'piece':'look')+'">P!ng it')+'</a><p class="under">P!ng tells you when a price drops</p>';
     $('sum').innerHTML=h;
     if(v.total!=null){if(was.total!=null&&was.total!==v.total)roll($('sum').querySelector('.big'),was.total,v.total,v.offers.some(est)?'~':'');was.total=v.total}
   }
@@ -1877,26 +1899,95 @@ window.HM = {
   }
   var watches={};
 // "P!ng" on the screen, "Ping" for a screen reader
+  function mine(){return S.live&&saved.find(function(x){return x.key===listKey()&&!/stopped|ended/.test((got[x.id]||{}).state)})}
+  // what the P!ng screen said about this list, while it is still true
+  function told(){return (!S.live||mine())&&watches[listKey()]}
 function goText(t){$('watch-go').textContent=t;$('watch-go').setAttribute('aria-label',t.replace('!','i'))}
-  function listKey(){return res.v+'|'+ran+'|'+picked().map(function(x){return x.id}).join()+'|'+JSON.stringify(req.size)}
+  function listKey(){return (S.live&&S.job?S.job.id:'')+'|'+res.v+'|'+ran+'|'+picked().map(function(x){return x.id}).join()+'|'+JSON.stringify(req.size)}
   function enterDrop(){
+    document.querySelector('#ping .dp').classList.toggle('only',only);$('dp-h').textContent=only?'P!ng is on it.':DPH;
+    // back from real pings to the sample look: the example is an example again
+    if(!S.live&&!only&&document.querySelector('#ping .prev.live')){document.querySelector('#ping .prev').outerHTML=PREV;$('prev-acts').addEventListener('click',onActs)}
+    if(only){livePings();return}
     if(!hasHunt())return;
     var v=V(), list=picked();
     $('watch-l').textContent='What to watch · '+NAMES[res.v]+' version';
     var rows=v.offers.map(function(o){
       var it=R.items.find(function(x){return x.id===o.item_id});
-      return '<li><label><input type="checkbox" data-row="in" value="'+it.id+'" checked><span><b>'+it.label+'</b><small>'+o.store+(mySize(it.id)?' · Size '+mySize(it.id):'')+(o.price.total==null?' · item only':'')+'</small></span><span class="p">'+sum(o)+'</span></label></li>';
+      return '<li><label><input type="checkbox" data-row="in" data-u="'+esc(o.url)+'" value="'+it.id+'" checked><span><b>'+it.label+'</b><small>'+o.store+(mySize(it.id)?' · Size '+mySize(it.id):'')+(o.price.total==null?' · item only':'')+'</small></span><span class="p">'+sum(o)+'</span></label></li>';
     }).concat((R.sold_out||[]).filter(function(o){return req.selected[o.item_id]&&ran!=='empty'}).map(function(o){
       var it=R.items.find(function(x){return x.id===o.item_id});
-      return '<li><label><input type="checkbox" data-row="out" value="'+it.id+'" checked><span><b>'+it.label+'</b><small>'+o.store+' · Sold out'+(mySize(it.id)?' in size '+mySize(it.id):'')+' · item only</small></span><span class="p">'+H.money(o.price.item)+'</span></label></li>';
+      return '<li><label><input type="checkbox" data-row="out" data-u="'+esc(o.url)+'" value="'+it.id+'" checked><span><b>'+it.label+'</b><small>'+o.store+' · Sold out'+(mySize(it.id)?' in size '+mySize(it.id):'')+' · item only</small></span><span class="p">'+(o.price.item?H.money(o.price.item):'Price not known')+'</span></label></li>';
     }));
     $('watch').innerHTML=rows.join('')||'<li class="k" style="padding:12px 0">Nothing to watch yet. <a class="linkish" href="#/start">Hunt a look first</a></li>';
     $('setup').classList.toggle('none',!rows.length);
-    drawPings(v);
+    if(S.live)livePings();else drawPings(v);
     // a confirmation belongs to the list it was given for
-    var w=watches[listKey()];
+    var w=told()||mine()&&'<b>P!ng is watching these pieces.</b>'+ACTS;
     $('done').innerHTML=w||'';$('done').hidden=!w;$('watch-go').hidden=!!w;goText('P!ng me');$('acct').hidden=!!w;
   }
+  var ACTS='<div class="acts"><a class="linkish" href="#/results">Back to your results</a><button class="linkish" type="button" data-stop>Stop watching</button><a class="linkish" href="#/start">Hunt another look</a></div>';
+  function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  // ---------- real pings: what the server's checks found, and nothing else ----------
+  // the list is read again before every change: another tab may have changed it
+  function store2(change){
+    var l=saved;try{l=readPings()}catch(e){}
+    var was=JSON.stringify(l);saved=change?change(l):l;
+    // written only when it changed: a tab that just looks must not bring back what another tab has stopped
+    if(JSON.stringify(saved)!==was)try{localStorage.setItem('huntme-pings',JSON.stringify(saved))}catch(e){}
+  }
+  function without(w){return function(l){return l.filter(function(x){return !w||x.id!==w.id})}}
+  window.addEventListener('storage',function(e){if(e.key==='huntme-pings')ask2()});
+  function when(x){return x?new Date(x).toLocaleString('en',{weekday:'short',hour:'numeric',minute:'2-digit'}):''}
+  function stop(w,then){api('/api/watches/'+w.id+'/stop',{}).catch(function(e){if(e!=='no_watch')throw e}).then(function(){store2(without(w));delete got[w.id];bell();if(then)then()}).catch(function(){toast("We couldn't stop it. Try again.")})}
+  var got={}, DPH=$('dp-h').textContent, PREV=document.querySelector('#ping .prev').outerHTML, KIND={price_drop:['down','Price drop'],price_rise:['down','Price went up'],back_in_stock:['back','Back in stock'],new_coupon:['cut','New coupon']};
+  function all(){return saved.reduce(function(l,w){return l.concat((got[w.id]||{alerts:[]}).alerts)},[]).sort(function(a,b){return a.created_at<b.created_at?1:-1})}
+  function fresh2(){return saved.reduce(function(n,w){return n+Math.max(0,(got[w.id]||{alerts:[]}).alerts.length-w.n)},0)}
+  function bell(){var n=fresh2();$('mine').hidden=!saved.length;$('mine').textContent=n?'P!ng · '+n+' new':'Your P!ngs';$('mine').setAttribute('aria-label',n?n+' new ping'+(n===1?'':'s'):'Your pings')}
+  function livePings(){
+    var l=all(), st=saved.map(function(w){return got[w.id]}).filter(Boolean), busy=st.some(function(x){return x.state==='checking'}), on=st.filter(function(x){return x.state==='watching'||x.state==='checking'});
+    document.querySelector('#ping .prev').hidden=!saved.length;document.querySelector('#ping .prev').classList.add('live');
+    $('clk').textContent=new Date().toLocaleTimeString('en',{hour:'numeric',minute:'2-digit',hour12:false}).replace(/^24/,'0');
+    $('phone').hidden=!l.length;$('ping-mail').hidden=true;$('day').textContent='Your pings';
+    // a check that could not read a store knows nothing about it, so it is not "nothing changed"
+    var known=st.reduce(function(n,x){return n+(x.confirmed||0)},0), of=st.reduce(function(n,x){return n+(x.checked_at?x.offers:0)},0);
+    $('prev-h').textContent=l.length?'Your pings':of&&known===of?'Nothing changed yet':'No pings yet';
+    var next=on.map(function(x){return x.next_check}).filter(Boolean).sort()[0], last=st.map(function(x){return x.checked_at}).filter(Boolean).sort().pop();
+    $('prev-p').textContent=!st.length||ask2.off?(ask2.off==='bad_code'?'Your pings open with your access code. Add it on the first screen.':ask2.off?WHY.offline:'Getting your pings.'):busy?'Checking the stores now. It takes a minute or two.':(last?'Last check: '+when(last)+'. ':'')+(next?'Next check: '+when(next)+'.':on.length?'':'We are not watching anything right now.')+(known<of?' We could confirm '+known+' of '+of+' offers.':'')+
+      (st.some(function(x){return x.last_error})?" The last check didn't work, so we'll try again.":'')+(st.some(function(x){return x.email==='not_set_up'})?" Email isn't set up yet, so pings show up only here.":st.some(function(x){return x.email==='failed'})?" The last email didn't go out. Your pings are here.":'');
+    // drawn again only when it changed, so the keyboard stays on the button
+    var acts=ask2.off==='bad_code'?'<a class="linkish" href="#/start">Add the code</a>':on.length?'<button class="linkish" type="button" data-now>Check now</button>'+(only?'<button class="linkish" type="button" data-all>Stop watching</button>':''):'';
+    if(livePings.acts!==acts||!$('prev-acts').firstChild)$('prev-acts').innerHTML=livePings.acts=acts;
+    var now=$('prev-acts').querySelector('[data-now]');if(now)now.setAttribute('aria-disabled',busy);
+    $('pings').innerHTML=l.slice(0,6).map(function(a,i){
+      var k=KIND[a.type]||KIND.price_drop, u=web(a.url);
+      return '<div class="alert" style="--d:0s"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'+IC[k[0]]+'</svg></span><span class="ty"><span>'+k[1]+'</span><span>'+when(a.created_at)+'</span></span><b>'+esc(a.title)+'</b><div><p class="k num">'+esc(a.message)+'</p>'+(u?'<a class="go" href="'+u+'" target="_blank" rel="noopener noreferrer">Go to store<span class="sr"> (opens in a new tab)</span></a>':'')+'</div></div>'}).join('');
+    if(document.body.dataset.screen==='ping')store2(function(l){l.forEach(function(w){if(got[w.id])w.n=got[w.id].alerts.length});return l})
+    bell();
+  }
+  function ask2(){
+    clearTimeout(ask2.t);store2();
+    // stopped somewhere else
+    if(document.body.dataset.screen==='ping'){if(only&&!saved.length){location.hash='/start';return}if(S.live&&!only&&!$('done').hidden&&!mine())enterDrop()}
+    if(document.body.dataset.screen==='results'&&S.live&&!mine()&&/You are watching/.test($('sum').textContent))drawSum();
+    if(!saved.length){bell();return}
+    var gone={};
+    Promise.all(saved.map(function(w){return api('/api/watches/'+w.id).then(function(j){got[w.id]=j;ask2.off=''},function(e){if(e==='no_watch')gone[w.id]=1;else ask2.off=e})})).then(function(){
+      store2(function(l){return l.filter(function(w){return !gone[w.id]})});if(ask2.off==='bad_code')$('code-box').hidden=false;
+      var n=fresh2(), here=document.body.dataset.screen==='ping';
+      if(n&&n!==ask2.n&&!here)toast(n===1?'P!ng! '+all()[0].message:'P!ng! '+n+' new pings');ask2.n=here?0:n;
+      if(here&&(S.live||only))livePings();else bell();
+      ask2.t=setTimeout(ask2,saved.some(function(w){return (got[w.id]||{}).state==='checking'})?3000:30000);
+    });
+  }
+  function onActs(e){
+    if(e.target.closest('[data-all]')){saved.slice().forEach(function(w){stop(w,function(){if(saved.length)livePings();else{location.hash='/start';toast('Stopped. We are not watching anything anymore.')}})});return}
+    if(!e.target.closest('[data-now]'))return;
+    var l=saved.filter(function(w){return (got[w.id]||{}).state==='watching'});if(!l.length||e.target.getAttribute('aria-disabled')==='true')return;
+    e.target.setAttribute('aria-disabled',true);
+    Promise.all(l.map(function(w){return api('/api/watches/'+w.id+'/check',{})})).catch(function(e){toast(e==='limit'?"Today's checks are used up. The next one is tomorrow.":e==='offline'?WHY.offline:"We can't check right now. Try again in a minute.")}).then(ask2);
+  }
+  $('prev-acts').addEventListener('click',onActs);
   // the same clock style the time fields use on this device
   function clock(x){var p=x.split(':');return new Date(2026,0,1,+p[0],+p[1]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
   function showErr(id,on){$(id).hidden=!on}
@@ -1905,9 +1996,9 @@ function goText(t){$('watch-go').textContent=t;$('watch-go').setAttribute('aria-
     if(mail.hidden){showErr('mail-err',false);mail.removeAttribute('aria-invalid')}else mail.focus();
   }});
   mail.oninput=function(){if(mail.getAttribute('aria-invalid')==='true'&&mail.value.trim()&&mail.checkValidity()){mail.removeAttribute('aria-invalid');showErr('mail-err',false)}};
-  $('watch').addEventListener('change',function(){drawPings(V())});
+  $('watch').addEventListener('change',function(){if(!S.live)drawPings(V())});
   $('setup').addEventListener('change',function(e){if(!$('done').hidden&&e.target.name!=='scenario'){$('done').hidden=true;$('watch-go').hidden=false;$('acct').hidden=false;goText('Save changes')}});
-  $('done').addEventListener('click',function(e){if(!e.target.closest('[data-stop]'))return;delete watches[listKey()];enterDrop();toast('Stopped. We are not watching these pieces anymore.');$('watch-go').focus()});
+  $('done').addEventListener('click',function(e){if(!e.target.closest('[data-stop]'))return;var m=mine();function off(){delete watches[listKey()];enterDrop();toast('Stopped. We are not watching these pieces anymore.');$('watch-go').focus()}if(m)stop(m,off);else off()});
   $('setup').onsubmit=function(e){
     e.preventDefault();
     // the same piece can be watched at two stores: count pieces, not rows
@@ -1915,7 +2006,7 @@ function goText(t){$('watch-go').textContent=t;$('watch-go').setAttribute('aria-
     var rows=document.querySelectorAll('#watch input:checked').length;
     var trig=[].map.call(document.querySelectorAll('[name=trig]:checked'),function(x){return x.dataset.say});
     var email=document.querySelector('[name=ch]:checked').value==='email';
-    var badMail=email&&(!mail.value.trim()||!mail.checkValidity());
+    var badMail=email&&(!mail.checkValidity()||!/@[^@\s]+\.[A-Za-z]{2,}$/.test(mail.value.trim()));
     showErr('watch-err',!n);showErr('trig-err',!trig.length);showErr('mail-err',badMail);
     if(badMail)mail.setAttribute('aria-invalid','true');else mail.removeAttribute('aria-invalid');
     if(!n){var w=document.querySelector('#watch input');(w||$('watch-go')).focus();return}
@@ -1927,14 +2018,24 @@ function goText(t){$('watch-go').textContent=t;$('watch-go').setAttribute('aria-
     var when=trig.length===3?'the price drops, a piece is back or there\'s a new coupon':trig.join(' or ');
     $('done').innerHTML='<b>P!ng is watching '+(n===1?'1 piece':n+' pieces')+(rows>n?' in '+rows+' offers':'')+'.</b>'+
       "We'll check the stores "+ev+' and ping you '+'here in HuntMe'+(email?' and by email at '+mail.value.trim().replace(/</g,'&lt;'):'')+' when '+when+', between '+clock(from)+' and '+clock(to)+', Israel time'+(un?', until '+un:', until you stop it')+'.'+
-      '<div class="acts"><a class="linkish" href="#/results">Back to your results</a><button class="linkish" type="button" data-stop>Stop watching</button><a class="linkish" href="#/start">Hunt another look</a></div>';
-    $('done').hidden=false;$('watch-go').hidden=true;$('acct').hidden=true;watches[listKey()]=$('done').innerHTML;
-    $('done').setAttribute('tabindex','-1');$('done').focus();
+      ACTS;
+    function shownDone(){$('done').hidden=false;$('watch-go').hidden=true;$('acct').hidden=true;watches[listKey()]=$('done').innerHTML;$('done').setAttribute('tabindex','-1');$('done').focus()}
+    if(!S.live){shownDone();return}
+    // the server keeps the watch. It takes the prices from its own results, not from this page
+    var until=m?new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10):null, key=listKey(), old=mine();
+    $('done').hidden=true;$('watch-go').disabled=true;goText('Saving');
+    api('/api/watches',{replaces:old?old.id:undefined,hunt:S.job.id,offers:[].map.call(document.querySelectorAll('#watch input:checked'),function(x){return {item_id:x.value,url:x.dataset.u}}),
+      triggers:[].map.call(document.querySelectorAll('[name=trig]:checked'),function(x){return x.value}),
+      schedule:{every_hours:+document.querySelector('[name=ev]:checked').value,notify_from:from,notify_to:to,until:until},
+      contact:{channel:email?'email':'in_app',address:email?mail.value.trim():null}}).then(function(j){
+        store2(function(l){return without(old)(l).concat({id:j.id,key:key,n:old?old.n:0})});shownDone();ask2();
+      }).catch(function(e){if(old)enterDrop();toast(old&&e==='no_hunt'?'These results are too old to change. P!ng still watches what it did before.':e==='limit'?"We can't watch more looks right now. Stop one, then try again.":e==='offline'?WHY.offline:e==='no_hunt'?'These results are too old to watch. Hunt the look again, then P!ng it.':"That didn't work, so nothing was changed. Try again.")})
+      .then(function(){$('watch-go').disabled=false;goText('P!ng me')});
   };
 
   // skip link: move focus to the current screen's heading without changing the address
   document.querySelector('.skip').addEventListener('click',function(e){e.preventDefault();var h=[].slice.call(document.querySelectorAll('.screen:not([hidden]) h1')).find(function(x){return x.offsetParent});if(h)h.focus()});
-  route();
+  route();if(LIVE)ask2();
 })();
 </script>
 <div class="cur" aria-hidden="true"></div>
