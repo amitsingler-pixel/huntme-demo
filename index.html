@@ -1009,7 +1009,7 @@ html,body{overflow-x:clip}
         <p class="hint" id="who-note" style="margin-top:8px"></p>
         <p class="hint" style="margin-top:8px">Not sure? We'll leave the size open and won't guess.</p>
       </div>
-      <div><button class="cta arr" type="button" id="go"></button><p class="under">Usually 2 to 5 minutes. No account needed</p><p class="back"><a class="linkish" href="#/start">Back to start</a></p></div>
+      <div><button class="cta arr" type="button" id="go"></button><p class="under">Usually about two minutes. No account needed</p><p class="back"><a class="linkish" href="#/start">Back to start</a></p></div>
     </div>
   </div>
 </section>
@@ -1613,7 +1613,7 @@ window.HM = {
     if(S.live){realHunt();return}
     $('change').textContent='Change what to hunt';$('change').href='#/preferences';
     $('hunt-h').textContent='The hunt is on';
-    $('hunt-p').textContent='Five agents are tracking down every piece at the lowest price to your door. It usually takes 2 to 5 minutes; the demo is faster.';
+    $('hunt-p').textContent='Five agents are tracking down every piece at the lowest price to your door. It usually takes about two minutes; the demo is faster.';
     var k=0;$('now').textContent=STEPS[0];
     timers.push(setInterval(function(){k=Math.min(k+1,STEPS.length-1);$('now').textContent=STEPS[k]},1800));
     // every piece goes through its stores, the price falls, and the lowest one locks. A show on sample data, not live progress
