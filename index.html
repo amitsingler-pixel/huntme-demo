@@ -512,6 +512,7 @@ html,body{overflow-x:clip}
 #preferences .count{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #preferences .count b{font-weight:600}
 #preferences .sz[hidden],#preferences #sizes[hidden]{display:none}
+#preferences .who{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}#preferences .who>div{display:flex;gap:8px}
 #preferences .sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px}
 #preferences .sz label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 #preferences .sz select{display:block;width:100%;min-height:48px;padding:0 28px 0 12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23214638' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center/12px 8px;appearance:none;-webkit-appearance:none;font-size:16px;cursor:pointer}
@@ -616,6 +617,8 @@ html,body{overflow-x:clip}
 #results .where li:not(.on) .go.store:hover{background:none;color:var(--deep-h)}
 #results .where .bd{font-size:12px;color:var(--muted);margin-top:4px}
 #results .where .out b{color:var(--muted)}
+#results .where .out .more{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px}
+#results .where .out .more .go{margin-top:0}
 #results .where li.empty{display:block;padding:16px 10px;font-size:14px}
 #results .where li.empty p+p{color:var(--muted);font-size:13px;margin-top:4px}
 #results .sum{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
@@ -995,12 +998,15 @@ html,body{overflow-x:clip}
         <p class="hint" id="mode-note" style="margin-top:8px">The sample results show similar pieces only.</p>
       </fieldset>
       <div id="sizes">
-        <p class="k" style="margin-bottom:10px">Your sizes</p>
+        <div class="who"><p class="k">Your sizes</p><div role="group" aria-label="Women's or men's sizes">
+          <label class="chip"><input class="sr" type="radio" name="who" value="women">Women</label>
+          <label class="chip"><input class="sr" type="radio" name="who" value="men">Men</label></div></div>
         <div class="sizes">
-          <div class="sz"><label for="s-c">Clothing</label><select id="s-c"><option>Not sure</option><option>XS</option><option selected>S</option><option>M</option><option>L</option><option>XL</option></select></div>
-          <div class="sz"><label for="s-p">Pants</label><select id="s-p"><option>Not sure</option><option>26</option><option>27</option><option selected>28</option><option>29</option><option>30</option><option>32</option></select></div>
-          <div class="sz"><label for="s-s">Shoes</label><select id="s-s"><option>Not sure</option><option>36</option><option>37</option><option selected>38</option><option>39</option><option>40</option><option>41</option></select></div>
+          <div class="sz"><label for="s-c">Clothing</label><select id="s-c"></select></div>
+          <div class="sz"><label for="s-p">Pants</label><select id="s-p"></select></div>
+          <div class="sz"><label for="s-s">Shoes, EU</label><select id="s-s"></select></div>
         </div>
+        <p class="hint" id="who-note" style="margin-top:8px"></p>
         <p class="hint" style="margin-top:8px">Not sure? We'll leave the size open and won't guess.</p>
       </div>
       <div><button class="cta arr" type="button" id="go"></button><p class="under">Usually 2 to 5 minutes. No account needed</p><p class="back"><a class="linkish" href="#/start">Back to start</a></p></div>
@@ -1256,13 +1262,32 @@ window.HM = {
   try{if(LIVE)saved=readPings()}catch(e){}
   function copy(x){return JSON.parse(JSON.stringify(x))}
   var fresh=true;
-  function huntDone(how){fresh=true;ran=how;hunted=copy({selected:req.selected,size:req.size})}
-  function setSizes(){[['clothing','s-c'],['pants','s-p'],['shoes','s-s']].forEach(function(x){$(x[1]).value=req.size[x[0]]||'Not sure'})}
+  function huntDone(how){fresh=true;ran=how;hunted=copy({selected:req.selected,size:req.size,who:req.who||null})}
+  // Women and men get their own lists. Pants: the waist, and letters above it, because a big waist number is easily taken for an EU size
+  var ABC=['XXS','XS','S','M','L','XL','XXL','3XL','4XL','5XL'];
+  function nums(a,b,step){for(var l=[];a<=b;a+=step)l.push(String(a));return l}
+  function setSizes(){
+    var m=req.who==='men', w=req.who==='women';
+    var opt=function(l){return l.map(function(x){return '<option>'+x+'</option>'}).join('')};
+    var lists={'s-c':opt(ABC),
+      's-p':'<optgroup label="Waist, inches">'+opt(nums(w?22:m?26:22,w?33:42,1))+'</optgroup><optgroup label="Letter size">'+opt(ABC)+'</optgroup>',
+      's-s':opt(nums(m?38:34,w?44:54,.5))};
+    [['clothing','s-c'],['pants','s-p'],['shoes','s-s']].forEach(function(x){
+      var s=$(x[1]);s.innerHTML='<option>Not sure</option>'+lists[x[1]];s.value=req.size[x[0]]||'Not sure';
+      if(s.selectedIndex<0){s.value='Not sure';req.size[x[0]]=null}
+    });
+    document.querySelectorAll('[name=who]').forEach(function(x){x.checked=x.value===req.who});
+    $('who-note').textContent=S.live?(req.who?'':"We couldn't tell from the photo. Pick women or men, so we search the right section."):m?"The sample results stay women's pieces.":'';
+    $('who-note').hidden=!$('who-note').textContent;
+  }
+  document.querySelectorAll('[name=who]').forEach(function(x){x.onchange=function(){readSizes();req.who=x.value;setSizes()}});
+  // who wears the look, as the agent read it from the photo. Null when it could not tell
+  function whoOf(items){var n={women:0,men:0};items.forEach(function(it){var g=(it.attributes||{}).gender;if(g in n)n[g]++});return n.women>n.men?'women':n.men>n.women?'men':null}
   // true when there is a hunt to show. Otherwise back to the pieces
   function hasHunt(){
     if(!ran&&!S.live){if(scenario==='error'||!picked().length)ran=null;else huntDone(scenario)}
     if(!ran||ran==='error'){location.replace('#/preferences');return false}
-    req.selected=copy(hunted.selected);req.size=copy(hunted.size);setSizes();
+    req.selected=copy(hunted.selected);req.size=copy(hunted.size);req.who=hunted.who;setSizes();
     return true;
   }
 
@@ -1345,7 +1370,7 @@ window.HM = {
     // a smaller copy goes to the server, without what the camera wrote in the file (the place, for one)
     var img=new Image(), u=URL.createObjectURL(f);
     img.onload=function(){
-      var k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas'), x=c.getContext('2d');
+      var k=Math.min(5,1600/Math.max(img.naturalWidth,img.naturalHeight)) /* a small photo is made bigger: the agent then sees a thin stripe or a green collar */, c=document.createElement('canvas'), x=c.getContext('2d');
       c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
       x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
       realLook(c.toDataURL('image/jpeg',.86),c.width,c.height);added(name,'Tap to change it');
@@ -1554,7 +1579,7 @@ window.HM = {
   }
   function mySize(id){var k=sizeKey(R.items.find(function(x){return x.id===id}));return k?req.size[k]:null}
   function readSizes(){[['clothing','s-c'],['pants','s-p'],['shoes','s-s']].forEach(function(x){var v=$(x[1]).value;req.size[x[0]]=v==='Not sure'?null:v})}
-  readSizes();
+  req.who='women';req.size={clothing:'S',pants:'28',shoes:'38'};setSizes();
   function drawPrefs(){
     var need=picked().map(sizeKey);
     [['clothing','s-c'],['pants','s-p'],['shoes','s-s']].forEach(function(x){$(x[1]).closest('.sz').hidden=need.indexOf(x[0])<0});
@@ -1636,10 +1661,11 @@ window.HM = {
     R.items.forEach(function(it){req.selected[it.id]=true});
     $('demo').hidden=!!S.live;$('code-box').hidden=!(LIVE&&LIVE.code&&(S.live||ask2.off==='bad_code'));
     $('mode-note').textContent=S.live?'For now we look for similar pieces only.':'The sample results show similar pieces only.';
-    drawPri();build();keep();
+    if(!S.live&&!req.who)req.who='women';
+    drawPri();setSizes();build();keep();
   }
   function realLook(photo,w,h){
-    req.size={clothing:null,pants:null,shoes:null};setSizes();
+    req.size={clothing:null,pants:null,shoes:null};req.who=null;
     putLook({live:true,look:photo,lookSize:{w:w,h:h},request:{destination:'IL',currency:'ILS'},result:{items:[],versions:[],sold_out:[]}});
   }
   // a real hunt takes two minutes: a reload of the page must not lose it
@@ -1658,7 +1684,7 @@ window.HM = {
   function realHunt(){
     var my=S, me=turn, sec=$('hunting'), reading=!R.items.length, list=picked(), lost=0;
     var ask=reading?(S.look.slice(0,5)==='data:'?{image:S.look}:{image_url:S.look}):
-      {look:S.id,request:{budget:req.budget,currency:req.currency,destination:req.destination,mode:'similar',size:{clothing:req.size.clothing||null,pants:req.size.pants||null,shoes:req.size.shoes||null},priorities:req.priorities,selected_items:list.map(function(it){return it.id})}};
+      {look:S.id,who:req.who||null,request:{budget:req.budget,currency:req.currency,destination:req.destination,mode:'similar',size:{clothing:req.size.clothing||null,pants:req.size.pants||null,shoes:req.size.shoes||null},priorities:req.priorities,selected_items:list.map(function(it){return it.id})}};
     var key=reading?'look':JSON.stringify(ask);
     $('hunt-h').textContent=reading?'Reading your look':'The hunt is on';
     $('hunt-p').textContent=reading?'Finding every piece in your photo. It takes up to a minute.':'Our agents are searching real stores for '+(list.length===1?'your piece':'every piece')+' and checking the price to your door. It takes about two minutes. Keep this page open.';
@@ -1687,7 +1713,7 @@ window.HM = {
       $('hunt-h').focus();
     }
     function done(j){
-      if(reading){S.id=S.job.id;R.items=clean(j.items);S.at=places(R.items);R.items.forEach(function(it){req.selected[it.id]=true});build();keep();location.replace('#/preferences');return}
+      if(reading){S.id=S.job.id;R.items=clean(j.items);S.at=places(R.items);req.who=whoOf(R.items);setSizes();R.items.forEach(function(it){req.selected[it.id]=true});build();keep();location.replace('#/preferences');return}
       S.result=R=clean(j.result);res.item=null;
       huntDone(R.versions.some(function(v){return v.offers.length})?'ok':'empty');keep();location.replace('#/results');
     }
@@ -1797,6 +1823,7 @@ window.HM = {
     if(o.ships_to_destination===null&&p.total==null) h+='<p class="warn">Shipping to '+dest()+' and the price to your door are not confirmed</p>';
     else if(o.ships_to_destination===null) h+='<p class="warn">Shipping to '+dest()+' not confirmed</p>';
     else if(p.total==null) h+='<p class="warn">Price to your door not confirmed</p>';
+    if(o.in_stock===null) h+='<p class="warn">'+(sz?'Size '+sz:'Stock')+' not confirmed. Check it at the store</p>';
     h+=store(o,'Go to store')+'</div>';
     return h;
   }
@@ -1827,12 +1854,14 @@ window.HM = {
       h='<div class="t"><span class="k">Total to your door</span><span class="big">Not found</span></div><p class="fine">'+(versions().some(function(x){return x.total!=null})?'Nothing in this version. Try another version above.':(S.live?"We couldn't confirm an offer with a full price this time.":'We found nothing for this piece this time.'))+'</p>';
     } else {
       var unsure=v.offers.filter(function(o){return o.ships_to_destination===null}).map(function(o){return H.short(R.items.find(function(x){return x.id===o.item_id})).toLowerCase()});
+      var nosize=v.offers.filter(function(o){return o.in_stock===null}).map(function(o){return H.short(R.items.find(function(x){return x.id===o.item_id})).toLowerCase()});
       var diff=req.budget-v.total, anyEst=v.offers.some(function(o){return (o.estimated||[]).length&&o.price.total!=null});
       var without=missing.length?', without the '+and(missing.map(function(it){return H.short(it).toLowerCase()})):'';
       h='<div class="t"><span class="k">Total to your door</span><span class="big">'+vsum(v)+'</span></div>'+
         '<p class="bud '+(diff>=0?'ok':'')+'">'+(anyEst?'~':'')+H.money(Math.abs(diff))+(diff>=0?' under':' over')+' budget'+without+'</p>'+
         '<p class="fine">'+(anyEst?'Includes shipping and taxes. ~ means part of it is our estimate':'Includes shipping and taxes')+'</p>'+
-        (unsure.length?'<p class="warn">Shipping to '+dest()+' not confirmed for the '+and(unsure)+'</p>':'');
+        (unsure.length?'<p class="warn">Shipping to '+dest()+' not confirmed for the '+and(unsure)+'</p>':'')+
+        (nosize.length?'<p class="warn">Your size not confirmed for the '+and(nosize)+'</p>':'');
     }
     if(!S.live||v.offers.length)h+='<a class="go" href="#/ping"'+(told()||mine()?'>You are watching this. Change it':' aria-label="Ping it: watch this '+(list.length===1?'piece':'look')+'">P!ng it')+'</a><p class="under">P!ng tells you when a price drops</p>';
     $('sum').innerHTML=h;
